@@ -3,6 +3,7 @@
 .extern read_line
 .extern str_len
 .extern trim_newline
+.extern bmp_cargar_y_validar
 
 .section .rodata
 msg_ruta:
@@ -47,8 +48,20 @@ _start:
     ldr x0, =ruta_buf
     ldrb w1, [x0]
     cmp w1, #'/'
-    beq .Lmenu_loop
+    bne .Lerr_ruta
 
+    ldr x0, =ruta_buf
+    bl bmp_cargar_y_validar
+    cmp x0, #0
+    bne .Lpedir_ruta
+    b .Lmenu_loop
+
+    ldr x0, =err_ruta
+    mov x1, #err_ruta_len
+    bl print_str
+    b .Lpedir_ruta
+
+.Lerr_ruta:
     ldr x0, =err_ruta
     mov x1, #err_ruta_len
     bl print_str
@@ -74,7 +87,6 @@ _start:
     cmp w1, #'5'
     bgt .Lopc_invalida
 
-    /* Aquí conectaremos bmp / filtros / lsb en los siguientes pasos */
     ldr x0, =msg_pendiente
     mov x1, #msg_pendiente_len
     bl print_str
