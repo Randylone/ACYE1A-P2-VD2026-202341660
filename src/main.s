@@ -4,6 +4,9 @@
 .extern str_len
 .extern trim_newline
 .extern bmp_cargar_y_validar
+.extern aplicar_sepia
+.extern aplicar_grises
+.extern aplicar_negativo
 
 .section .rodata
 msg_ruta:
@@ -83,6 +86,13 @@ _start:
     beq .Lsalir
 
     cmp w1, #'1'
+    beq .Lop_sepia
+    cmp w1, #'2'
+    beq .Lop_grises
+    cmp w1, #'3'
+    beq .Lop_negativo
+
+    cmp w1, #'1'
     blt .Lopc_invalida
     cmp w1, #'5'
     bgt .Lopc_invalida
@@ -90,6 +100,16 @@ _start:
     ldr x0, =msg_pendiente
     mov x1, #msg_pendiente_len
     bl print_str
+    b .Lmenu_loop
+
+.Lop_sepia:
+    bl aplicar_sepia
+    b .Lmenu_loop
+.Lop_grises:
+    bl aplicar_grises
+    b .Lmenu_loop
+.Lop_negativo:
+    bl aplicar_negativo
     b .Lmenu_loop
 
 .Lopc_invalida:
