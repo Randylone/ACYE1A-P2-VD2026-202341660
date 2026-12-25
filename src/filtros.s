@@ -11,6 +11,7 @@
 .extern print_str
 .extern read_line
 .extern trim_newline
+.extern print_u8
 
 .section .rodata
 msg_out_prompt:
@@ -18,7 +19,7 @@ msg_out_prompt:
 msg_out_prompt_len = . - msg_out_prompt - 1
 
 msg_px0_hdr:
-    .asciz "[Paso 1er pixel] Inicial (B,G,R) -> Final (B,G,R): "
+    .asciz "[Paso 1er pixel] Inicial (R,G,B) -> Final (R,G,B): "
 msg_px0_hdr_len = . - msg_px0_hdr - 1
 
 msg_ok_save:
@@ -32,8 +33,13 @@ err_save_len = . - err_save - 1
 nl:
     .asciz "\n"
 
+sep_comma: .asciz ","
+sep_arrow: .asciz " -> "
+
 .section .bss
 out_path:  .skip 512
+px0_orig: .skip 3    /* B, G, R */
+px0_new:  .skip 3    /* B', G', R' */
 
 .section .text
 
@@ -62,6 +68,14 @@ aplicar_matriz_3x3:
 
     add x25, x20, x21
     mov x26, #0
+
+    ldr x0, =px0_orig
+    ldrb w1, [x25, #0]          /* B */
+    strb w1, [x0, #0]
+    ldrb w1, [x25, #1]          /* G */
+    strb w1, [x0, #1]
+    ldrb w1, [x25, #2]          /* R */
+    strb w1, [x0, #2]
 
 .Lrow_loop:
     cmp x26, x23
@@ -135,9 +149,53 @@ aplicar_matriz_3x3:
     b .Lrow_loop
 
 .Lrows_done:
+    add x0, x20, x21
+    ldr x1, =px0_new
+    ldrb w2, [x0, #0]           /* B' */
+    strb w2, [x1, #0]
+    ldrb w2, [x0, #1]           /* G' */
+    strb w2, [x1, #1]
+    ldrb w2, [x0, #2]           /* R' */
+    strb w2, [x1, #2]
+
     ldr x0, =msg_px0_hdr
     mov x1, #msg_px0_hdr_len
     bl print_str
+
+    /* Inicial (R,G,B) */
+    ldr x19, =px0_orig
+    ldrb w0, [x19, #2]
+    bl print_u8
+    ldr x0, =sep_comma
+    mov x1, #1
+    bl print_str
+    ldrb w0, [x19, #1]
+    bl print_u8
+    ldr x0, =sep_comma
+    mov x1, #1
+    bl print_str
+    ldrb w0, [x19, #0]
+    bl print_u8
+
+    ldr x0, =sep_arrow
+    mov x1, #4
+    bl print_str
+
+    /* Final (R',G',B') */
+    ldr x19, =px0_new
+    ldrb w0, [x19, #2]
+    bl print_u8
+    ldr x0, =sep_comma
+    mov x1, #1
+    bl print_str
+    ldrb w0, [x19, #1]
+    bl print_u8
+    ldr x0, =sep_comma
+    mov x1, #1
+    bl print_str
+    ldrb w0, [x19, #0]
+    bl print_u8
+
     ldr x0, =nl
     mov x1, #1
     bl print_str
@@ -198,6 +256,14 @@ aplicar_negativo:
     add x24, x19, x20
     mov x25, #0
 
+    ldr x0, =px0_orig
+    ldrb w1, [x24, #0]
+    strb w1, [x0, #0]
+    ldrb w1, [x24, #1]
+    strb w1, [x0, #1]
+    ldrb w1, [x24, #2]
+    strb w1, [x0, #2]
+
 .Lneg_row:
     cmp x25, x22
     bge .Lneg_done
@@ -229,6 +295,62 @@ aplicar_negativo:
     b .Lneg_row
 
 .Lneg_done:
+    /* Guardar primer pixel final (B', G', R') desde bmp_buffer + bmp_data_offset */
+    ldr x0, =bmp_buffer
+    ldr x0, [x0]
+    ldr x1, =bmp_data_offset
+    ldr x1, [x1]
+    add x0, x0, x1
+    ldr x1, =px0_new
+    ldrb w2, [x0, #0]
+    strb w2, [x1, #0]
+    ldrb w2, [x0, #1]
+    strb w2, [x1, #1]
+    ldrb w2, [x0, #2]
+    strb w2, [x1, #2]
+
+    ldr x0, =msg_px0_hdr
+    mov x1, #msg_px0_hdr_len
+    bl print_str
+
+    /* Inicial (R,G,B) */
+    ldr x10, =px0_orig
+    ldrb w0, [x10, #2]
+    bl print_u8
+    ldr x0, =sep_comma
+    mov x1, #1
+    bl print_str
+    ldrb w0, [x10, #1]
+    bl print_u8
+    ldr x0, =sep_comma
+    mov x1, #1
+    bl print_str
+    ldrb w0, [x10, #0]
+    bl print_u8
+
+    ldr x0, =sep_arrow
+    mov x1, #4
+    bl print_str
+
+    /* Final (R',G',B') */
+    ldr x10, =px0_new
+    ldrb w0, [x10, #2]
+    bl print_u8
+    ldr x0, =sep_comma
+    mov x1, #1
+    bl print_str
+    ldrb w0, [x10, #1]
+    bl print_u8
+    ldr x0, =sep_comma
+    mov x1, #1
+    bl print_str
+    ldrb w0, [x10, #0]
+    bl print_u8
+
+    ldr x0, =nl
+    mov x1, #1
+    bl print_str
+
     bl guardar_bmp_salida
     ldp x29, x30, [sp], #16
     ldp x25, x26, [sp], #16
