@@ -7,6 +7,8 @@
 .extern aplicar_sepia
 .extern aplicar_grises
 .extern aplicar_negativo
+.extern ocultar_mensaje_lsb
+.extern extraer_mensaje_lsb
 
 .section .rodata
 msg_ruta:
@@ -91,6 +93,10 @@ _start:
     beq .Lop_grises
     cmp w1, #'3'
     beq .Lop_negativo
+    cmp w1, #'4'
+    beq .Lop_ocultar
+    cmp w1, #'5'
+    beq .Lop_extraer
 
     cmp w1, #'1'
     blt .Lopc_invalida
@@ -110,6 +116,12 @@ _start:
     b .Lmenu_loop
 .Lop_negativo:
     bl aplicar_negativo
+    b .Lmenu_loop
+.Lop_ocultar:
+    bl ocultar_mensaje_lsb
+    b .Lmenu_loop
+.Lop_extraer:
+    bl extraer_mensaje_lsb
     b .Lmenu_loop
 
 .Lopc_invalida:
