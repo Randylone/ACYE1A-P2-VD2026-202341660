@@ -45,6 +45,11 @@ _start:
     ldr x0, =ruta_buf
     mov x1, #511
     bl read_line
+    cmp x0, #0
+    b.le .Lsalir
+
+    ldr x1, =ruta_buf
+    strb wzr, [x1, x0]
 
     ldr x0, =ruta_buf
     bl trim_newline
@@ -60,11 +65,6 @@ _start:
     cmp x0, #0
     bne .Lpedir_ruta
     b .Lmenu_loop
-
-    ldr x0, =err_ruta
-    mov x1, #err_ruta_len
-    bl print_str
-    b .Lpedir_ruta
 
 .Lerr_ruta:
     ldr x0, =err_ruta
